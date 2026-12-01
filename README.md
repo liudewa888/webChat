@@ -14,8 +14,10 @@
 - 移动端/桌面端自适应,中文界面
 
 ## 本地开发
+
 - 使用`npm`启动项目
 - node > 22
+
 ```bash
 npm install          # 已配置 .npmrc 走 npmmirror,网络不畅时可保留
 npm run dev
@@ -49,10 +51,13 @@ npm i -g pm2                    # 仅此一次
 pm2 start ecosystem.config.js   # 监听 127.0.0.1:3000(包内已配好,单实例 fork)
 pm2 save && pm2 startup         # 开机自启
 ```
-
 以后每次发版:本地 `npm run pack` → 传 → 解压覆盖(或先清空目录)→ `pm2 restart webChat`。
 
+# 后续更新
+
 ```bash
+# 本地先 `npm run pack` → 上传文件 → 解压覆盖
+
 cd home/node/app/webChat
 
 rm -rf next/
@@ -62,6 +67,9 @@ mkdir next
 tar xzf webChat.tar.gz -C next
 
 docker restart node
+
+# 一行命令
+cd home/node/app/webChat && rm -rf next/ && mkdir next && tar xzf webChat.tar.gz -C next && docker restart node
 ```
 
 ### 方式二:源码上传,服务器上构建

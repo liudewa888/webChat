@@ -27,6 +27,23 @@ export default function MessageList({ onPreview }: { onPreview: (url: string) =>
   // 对端设备名:在线时查 peers,历史回放的离线设备只能用消息里带的名字
   const peerName = (m: Msg) => (m.peerId ? peers.find((p) => p.id === m.peerId)?.name : undefined) ?? m.fromName ?? '对方'
 
+  const copyText = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      toast('已复制', 'ok')
+    } catch {
+      const ta = document.createElement('textarea')
+      ta.value = text
+      ta.style.position = 'fixed'
+      ta.style.opacity = '0'
+      document.body.appendChild(ta)
+      ta.select()
+      const ok = document.execCommand('copy')
+      ta.remove()
+      if (ok) toast('已复制', 'ok')
+    }
+  }
+
   if (messages.length === 0) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-2 text-neutral-400">
@@ -46,9 +63,18 @@ export default function MessageList({ onPreview }: { onPreview: (url: string) =>
             <span className={`rounded px-1 ${m.via === 'p2p' ? 'bg-green-50 text-green-600' : 'bg-amber-50 text-amber-600'}`}>
               {m.via === 'p2p' ? '直连' : '中转'}
             </span>
+            {m.kind === 'text' && (
+              <button
+                onClick={() => copyText(m.text)}
+                title="复制文本"
+                className="cursor-pointer rounded border border-neutral-200 bg-white px-1.5 py-0.5 text-[10px] text-neutral-500 shadow-sm hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 active:bg-blue-100"
+              >
+                复制
+              </button>
+            )}
           </div>
           {m.kind === 'text' ? (
-            <TextBubble text={m.text} mine={m.from === 'me'} onCopy={() => toast('已复制', 'ok')} />
+            <TextBubble text={m.text} mine={m.from === 'me'} />
           ) : (
             <FileCard msg={m} onPreview={onPreview} />
           )}
@@ -59,33 +85,15 @@ export default function MessageList({ onPreview }: { onPreview: (url: string) =>
   )
 }
 
-function TextBubble({ text, mine, onCopy }: { text: string; mine: boolean; onCopy: () => void }) {
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text)
-      onCopy()
-    } catch {
-      const ta = document.createElement('textarea')
-      ta.value = text
-      ta.style.position = 'fixed'
-      ta.style.opacity = '0'
-      document.body.appendChild(ta)
-      ta.select()
-      const ok = document.execCommand('copy')
-      ta.remove()
-      if (ok) onCopy()
-    }
-  }
+function TextBubble({ text, mine }: { text: string; mine: boolean }) {
   return (
-    <button
-      onClick={copy}
-      title="点击复制"
-      className={`max-w-[80%] whitespace-pre-wrap break-all rounded-2xl px-4 py-2.5 text-left text-[15px] leading-relaxed shadow-sm ${
-        mine ? 'bg-blue-600 text-white hover:bg-blue-600' : 'bg-white text-neutral-800 hover:bg-neutral-50'
+    <div
+      className={`max-w-[80%] whitespace-pre-wrap break-all rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed shadow-sm ${
+        mine ? 'bg-blue-600 text-white' : 'bg-white text-neutral-800'
       }`}
     >
       {text}
-    </button>
+    </div>
   )
 }
 
